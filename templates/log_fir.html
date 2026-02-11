@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Log FIR</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f9;
+            padding: 50px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: #ffffff;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #2c3e50;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="file"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        label, p {
+            font-weight: 500;
+            color: #34495e;
+            margin-bottom: 5px;
+        }
+
+        button {
+            padding: 12px 20px;
+            font-size: 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        button[type="button"] {
+            background-color: #3498db;
+            color: white;
+        }
+
+        button[type="button"]:hover {
+            background-color: #2980b9;
+        }
+
+        button[type="submit"] {
+            background-color: #2ecc71;
+            color: white;
+            width: 100%;
+        }
+
+        button[type="submit"]:hover {
+            background-color: #27ae60;
+        }
+
+        audio {
+            width: 100%;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Log a New FIR</h2>
+        <form method="POST" enctype="multipart/form-data">
+            <label>Your Name:</label>
+            <input type="text" name="name" required>
+
+            <label>Your Email:</label>
+            <input type="email" name="email" required>
+
+            <label>Phone Number:</label>
+            <input type="text" name="phone" required>
+
+            <label>FIR Title:</label>
+            <input type="text" name="title" required>
+
+            <label>Incident Description:</label>
+            <textarea name="description" rows="4" required></textarea>
+
+            <label>Select Officer:</label>
+            <select name="officer_id" required>
+                {% for officer in officers %}
+                    <option value="{{ officer[0] }}">{{ officer[1] }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Record Audio:</label><br>
+            <button type="button" onclick="startRecording()">Start</button>
+            <button type="button" onclick="stopRecording()">Stop</button>
+            <audio id="player" controls></audio>
+            <input type="file" id="audioFile" name="audio" hidden>
+
+            <br><br>
+            <button type="submit">Submit FIR</button>
+        </form>
+    </div>
+
+    <script>
+        let mediaRecorder, audioChunks = [];
+
+        async function startRecording() {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            audioChunks = [];
+
+            mediaRecorder.ondataavailable = event => {
+                audioChunks.push(event.data);
+            };
+
+            mediaRecorder.onstop = () => {
+                const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                const audioUrl = URL.createObjectURL(audioBlob);
+                document.getElementById('player').src = audioUrl;
+
+                const file = new File([audioBlob], 'recording.wav');
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                document.getElementById('audioFile').files = dataTransfer.files;
+            };
+
+            mediaRecorder.start();
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state !== "inactive") {
+                mediaRecorder.stop();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FIR Logging System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, #2c3e50, #3498db);
+            color: #fff;
+            text-align: center;
+            padding-top: 100px;
+        }
+
+        h1 {
+            font-size: 48px;
+            margin-bottom: 40px;
+        }
+
+        .button {
+            background-color: #1abc9c;
+            color: white;
+            padding: 20px 40px;
+            text-decoration: none;
+            font-size: 20px;
+            margin: 15px;
+            border-radius: 10px;
+            transition: 0.3s ease-in-out;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .button:hover {
+            background-color: #16a085;
+            transform: scale(1.05);
+        }
+
+        footer {
+            margin-top: 100px;
+            font-size: 14px;
+            color: #ecf0f1;
+        }
+
+        #status {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #f1c40f;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome to the FIR Logging System</h1>
+
+    <a href="/log_fir" class="button">🚨 Log a New FIR</a>
+    <a href="/dashboard" class="button">📋 View Dashboard</a>
+    <div class="button" onclick="uploadDatabase()">☁️ Upload to Google Cloud</div>
+
+    <p id="status"></p>
+
+    <footer>
+        <p>Developed by Your Name | © 2025</p>
+    </footer>
+
+    <script>
+        function uploadDatabase() {
+            document.getElementById("status").innerText = "Uploading... Please wait...";
+
+            fetch('/upload', {
+                method: 'POST'
+            })
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById("status").innerText = data;
+            })
+            .catch(error => {
+                document.getElementById("status").innerText = "Error: " + error;
+            });
+        }
+    </script>
+</body>
+</html>
